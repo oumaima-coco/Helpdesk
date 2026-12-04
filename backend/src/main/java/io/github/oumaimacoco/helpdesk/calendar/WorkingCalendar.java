@@ -31,11 +31,15 @@ public class WorkingCalendar {
         this.movableHolidays = Set.copyOf(movableHolidays);
     }
 
+    public static boolean isFixedHoliday(LocalDate day) {
+        return FIXED_HOLIDAYS.contains(MonthDay.from(day));
+    }
+
     public boolean isWorkingDay(LocalDate day) {
         DayOfWeek dayOfWeek = day.getDayOfWeek();
         return dayOfWeek != DayOfWeek.SATURDAY
                 && dayOfWeek != DayOfWeek.SUNDAY
-                && !FIXED_HOLIDAYS.contains(MonthDay.from(day))
+                && !isFixedHoliday(day)
                 && !movableHolidays.contains(day);
     }
 
