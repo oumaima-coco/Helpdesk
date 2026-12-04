@@ -14,5 +14,9 @@ export const routes: Routes = [
     path: 'tickets',
     loadComponent: () => import('./tickets/ticket-list').then((module) => module.TicketList),
   },
+  {
+    path: 'admin/holidays',
+    loadComponent: () => import('./admin/holidays').then((module) => module.Holidays),
+  },
   { path: '**', redirectTo: 'tickets' },
 ];

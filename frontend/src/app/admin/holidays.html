@@ -1,0 +1,48 @@
+<section class="page">
+  <h1>{{ i18n.t('holidays.title') }}</h1>
+  <p class="intro">{{ i18n.t('holidays.intro') }}</p>
+
+  <form class="card add" [formGroup]="form" (ngSubmit)="add()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+      <mat-label>{{ i18n.t('holidays.date') }}</mat-label>
+      <input matInput type="date" formControlName="date" [errorStateMatcher]="errorMatcher" />
+      <mat-error>{{ i18n.t('create.required') }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker class="name">
+      <mat-label>{{ i18n.t('holidays.name') }}</mat-label>
+      <input matInput formControlName="name" maxlength="100" autocomplete="off" [errorStateMatcher]="errorMatcher" />
+      <mat-error>{{ i18n.t('create.required') }}</mat-error>
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" [disabled]="saving()">{{ i18n.t('holidays.add') }}</button>
+  </form>
+
+  @if (error(); as key) {
+  <p class="error" role="alert">{{ i18n.t(key) }}</p>
+  }
+
+  @if (holidays.isLoading()) {
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="i18n.t('common.loading')" />
+  }
+
+  @if (holidays.error()) {
+  <p class="error" role="alert">{{ i18n.t('common.error') }}</p>
+  }
+
+  @if (holidays.value(); as list) {
+  @if (list.length === 0) {
+  <p class="empty">{{ i18n.t('holidays.empty') }}</p>
+  } @else {
+  <ul class="card list">
+    @for (holiday of list; track holiday.id) {
+    <li>
+      <span class="day">{{ i18n.formatDay(holiday.date) }}</span>
+      <span class="holiday-name">{{ holiday.name }}</span>
+      <button mat-button type="button" (click)="remove(holiday)">{{ i18n.t('holidays.delete') }}</button>
+    </li>
+    }
+  </ul>
+  }
+  }
+</section>

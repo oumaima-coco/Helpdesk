@@ -7,6 +7,9 @@
       @if (currentUser.canCreateTickets()) {
       <a mat-button routerLink="/tickets/new" routerLinkActive="active">{{ i18n.t('nav.newTicket') }}</a>
       }
+      @if (currentUser.hasRole('ADMIN')) {
+      <a mat-button routerLink="/admin/holidays" routerLinkActive="active">{{ i18n.t('nav.holidays') }}</a>
+      }
     </nav>
 
     <span class="spacer"></span>

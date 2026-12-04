@@ -55,6 +55,13 @@ export class I18nService {
     }).format(new Date(isoDate));
   }
 
+  formatDay(isoDate: string): string {
+    return new Intl.DateTimeFormat(LOCALES[this.language()], {
+      dateStyle: 'full',
+      timeZone: 'UTC',
+    }).format(new Date(isoDate));
+  }
+
   use(language: Language): void {
     this.language.set(language);
   }
