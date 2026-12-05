@@ -249,6 +249,7 @@ public class TicketService {
         if (ticket.isRequestedBy(user)) {
             switch (status) {
                 case NEW -> actions.add(TicketAction.CANCEL);
+                case WAITING_FOR_USER -> actions.add(TicketAction.ANSWER);
                 case RESOLVED -> actions.addAll(List.of(TicketAction.CONFIRM, TicketAction.REOPEN));
                 default -> {
                 }
