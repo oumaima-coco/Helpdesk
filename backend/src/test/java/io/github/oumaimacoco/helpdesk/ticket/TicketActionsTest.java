@@ -129,7 +129,7 @@ class TicketActionsTest {
     }
 
     @Test
-    void requestingInformationPostsTheQuestionAsAVisibleComment() throws Exception {
+    void requestingInformationAddsTheQuestionToTheExchange() throws Exception {
         long id = createTicket();
         action(id, "take", agent, Role.AGENT);
         action(id, "start", agent, Role.AGENT);
@@ -144,7 +144,7 @@ class TicketActionsTest {
         mockMvc.perform(get(ticketUrl(id) + "/comments").with(as(requester, Role.REQUESTER)))
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].body").value("Which error message do you see?"))
-                .andExpect(jsonPath("$[0].internal").value(false))
+                .andExpect(jsonPath("$[0].answer").value(false))
                 .andExpect(jsonPath("$[0].authorName").value(agent.getFullName()));
     }
 
