@@ -77,24 +77,11 @@ h2 {
   gap: 8px;
 }
 
-.question {
-  background: var(--mat-sys-primary-container);
-  color: var(--mat-sys-on-primary-container);
-  border-color: var(--mat-sys-primary);
-  border-inline-start-width: 6px;
-}
-
 .resolution {
   background: var(--mat-sys-tertiary-container);
   color: var(--mat-sys-on-tertiary-container);
   border-color: var(--mat-sys-tertiary);
   border-inline-start-width: 6px;
-}
-
-.meta {
-  margin-block: 8px 0;
-  font: var(--mat-sys-body-small);
-  opacity: 0.85;
 }
 
 .text {

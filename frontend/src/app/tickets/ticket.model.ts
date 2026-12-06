@@ -8,6 +8,7 @@ export type TicketAction =
   | 'REQUEST_INFO'
   | 'RESOLVE'
   | 'ESCALATE'
+  | 'ANSWER'
   | 'CONFIRM'
   | 'REOPEN'
   | 'CANCEL';
@@ -57,7 +58,7 @@ export interface TicketComment {
   id: number;
   authorName: string;
   body: string;
-  internal: boolean;
+  answer: boolean;
   createdAt: string;
 }
 
