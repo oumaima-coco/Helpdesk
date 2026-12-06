@@ -8,10 +8,20 @@ import { AuthService } from './auth/auth.service';
 import { CurrentUserService } from './auth/current-user.service';
 import { I18nService } from './i18n/i18n.service';
 import { languages } from './i18n/translations';
+import { NotificationBell } from './notifications/notification-bell';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Dir, MatToolbarModule, MatButtonModule, MatMenuModule],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    Dir,
+    MatToolbarModule,
+    MatButtonModule,
+    MatMenuModule,
+    NotificationBell,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

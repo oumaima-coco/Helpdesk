@@ -75,11 +75,6 @@ public class TicketController {
         return tickets.requestInfo(actor(authentication), id, request.question());
     }
 
-    @PostMapping("/{id}/provide-info")
-    public TicketResponse provideInfo(JwtAuthenticationToken authentication, @PathVariable Long id) {
-        return tickets.provideInfo(actor(authentication), id);
-    }
-
     @PostMapping("/{id}/resolve")
     public TicketResponse resolve(JwtAuthenticationToken authentication, @PathVariable Long id,
                                   @Valid @RequestBody ResolveTicketRequest request) {

@@ -15,6 +15,7 @@
     <span class="spacer"></span>
 
     @if (currentUser.user(); as user) {
+    <app-notification-bell />
     <span class="user">{{ user.fullName }}</span>
     }
 

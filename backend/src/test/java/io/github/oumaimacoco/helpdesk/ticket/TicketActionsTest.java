@@ -100,6 +100,20 @@ class TicketActionsTest {
     }
 
     @Test
+    void waitingTicketOffersAnswerToTheRequesterOnly() throws Exception {
+        long id = createTicket();
+        action(id, "take", agent, Role.AGENT);
+        action(id, "start", agent, Role.AGENT);
+        requestInfo(id);
+
+        mockMvc.perform(get(ticketUrl(id)).with(as(requester, Role.REQUESTER)))
+                .andExpect(jsonPath("$.actions", contains("ANSWER")));
+
+        mockMvc.perform(get(ticketUrl(id)).with(as(agent, Role.AGENT)))
+                .andExpect(jsonPath("$.actions", empty()));
+    }
+
+    @Test
     void resolvedTicketLetsTheRequesterConfirmOrReopen() throws Exception {
         long id = createTicket();
         action(id, "take", agent, Role.AGENT);
@@ -129,7 +143,7 @@ class TicketActionsTest {
     }
 
     @Test
-    void requestingInformationPostsTheQuestionAsAVisibleComment() throws Exception {
+    void requestingInformationAddsTheQuestionToTheExchange() throws Exception {
         long id = createTicket();
         action(id, "take", agent, Role.AGENT);
         action(id, "start", agent, Role.AGENT);
@@ -144,7 +158,7 @@ class TicketActionsTest {
         mockMvc.perform(get(ticketUrl(id) + "/comments").with(as(requester, Role.REQUESTER)))
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].body").value("Which error message do you see?"))
-                .andExpect(jsonPath("$[0].internal").value(false))
+                .andExpect(jsonPath("$[0].answer").value(false))
                 .andExpect(jsonPath("$[0].authorName").value(agent.getFullName()));
     }
 
@@ -177,6 +191,14 @@ class TicketActionsTest {
 
     private void action(long id, String action, AppUser user, Role... roles) throws Exception {
         mockMvc.perform(post("/api/tickets/" + id + "/" + action).with(as(user, roles)))
+                .andExpect(status().isOk());
+    }
+
+    private void requestInfo(long id) throws Exception {
+        mockMvc.perform(post("/api/tickets/" + id + "/request-info")
+                        .with(as(agent, Role.AGENT))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"question\": \"Which printer is it?\"}"))
                 .andExpect(status().isOk());
     }
 

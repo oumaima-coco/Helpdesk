@@ -1,31 +1,35 @@
-<section class="card">
-  <h2>{{ i18n.t('comments.title') }}</h2>
+<section class="card" [class.waiting]="waiting()">
+  <h2>{{ i18n.t('exchange.title') }}</h2>
 
-  @if (comments.value(); as list) {
+  @if (waiting()) {
+  <p class="hint" role="status">
+    {{ canAnswer() ? i18n.t('exchange.waitingRequester') : i18n.t('exchange.waitingAgent') }}
+  </p>
+  }
+
+  @if (messages.value(); as list) {
   @if (list.length === 0) {
-  <p class="empty">{{ i18n.t('comments.empty') }}</p>
+  <p class="empty">{{ i18n.t('exchange.empty') }}</p>
   } @else {
-  <ol class="comments">
-    @for (comment of list; track comment.id) {
-    <li [class.internal]="comment.internal">
+  <ol class="messages">
+    @for (message of list; track message.id) {
+    <li [class.answer]="message.answer">
       <div class="meta">
-        <span class="author">{{ comment.authorName }}</span>
-        <time>{{ i18n.formatDate(comment.createdAt) }}</time>
-        @if (comment.internal) {
-        <span class="badge">{{ i18n.t('comments.internalBadge') }}</span>
-        }
+        <span class="kind">{{ message.answer ? i18n.t('exchange.answer') : i18n.t('exchange.question') }}</span>
+        <span class="author">{{ message.authorName }}</span>
+        <time>{{ i18n.formatDate(message.createdAt) }}</time>
       </div>
-      <p class="text">{{ comment.body }}</p>
+      <p class="text">{{ message.body }}</p>
     </li>
     }
   </ol>
   }
   }
 
-  @if (canWrite()) {
+  @if (canAnswer()) {
   <form class="compose" [formGroup]="form" (ngSubmit)="send()">
     <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
-      <mat-label>{{ i18n.t('comments.placeholder') }}</mat-label>
+      <mat-label>{{ i18n.t('exchange.placeholder') }}</mat-label>
       <textarea
         matInput
         formControlName="body"
@@ -36,10 +40,7 @@
       <mat-error>{{ i18n.t('create.required') }}</mat-error>
     </mat-form-field>
     <div class="compose-actions">
-      @if (currentUser.isStaff()) {
-      <mat-checkbox formControlName="internal">{{ i18n.t('comments.internal') }}</mat-checkbox>
-      }
-      <button mat-flat-button type="submit" [disabled]="sending()">{{ i18n.t('comments.send') }}</button>
+      <button mat-flat-button type="submit" [disabled]="sending()">{{ i18n.t('exchange.send') }}</button>
     </div>
   </form>
   }

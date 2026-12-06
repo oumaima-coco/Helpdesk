@@ -6,6 +6,7 @@ public enum TicketAction {
     REQUEST_INFO,
     RESOLVE,
     ESCALATE,
+    ANSWER,
     CONFIRM,
     REOPEN,
     CANCEL

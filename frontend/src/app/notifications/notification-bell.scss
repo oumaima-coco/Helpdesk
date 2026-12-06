@@ -1,0 +1,67 @@
+:host {
+  display: inline-flex;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 4px 8px;
+  padding-inline: 16px 8px;
+  border-block-end: 1px solid var(--mat-sys-outline-variant);
+}
+
+.title {
+  font: var(--mat-sys-title-small);
+}
+
+.read-all {
+  font: var(--mat-sys-label-medium);
+}
+
+.item {
+  height: auto;
+  min-height: 64px;
+  padding-block: 8px;
+  border-inline-start: 4px solid transparent;
+}
+
+.item.unread {
+  border-inline-start-color: var(--mat-sys-primary);
+  background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
+}
+
+.item ::ng-deep .mat-mdc-menu-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: normal;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.event {
+  font-weight: 500;
+}
+
+.reference,
+.meta {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.ticket-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--mat-sys-on-surface-variant);
+}

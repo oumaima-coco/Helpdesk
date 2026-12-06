@@ -32,8 +32,8 @@ public class TicketCommentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CommentResponse add(JwtAuthenticationToken authentication, @PathVariable Long ticketId,
-                               @Valid @RequestBody CreateCommentRequest request) {
-        return comments.add(currentUsers.currentActor(authentication), ticketId, request);
+    public CommentResponse answer(JwtAuthenticationToken authentication, @PathVariable Long ticketId,
+                                  @Valid @RequestBody CreateCommentRequest request) {
+        return comments.answer(currentUsers.currentActor(authentication), ticketId, request);
     }
 }

@@ -141,7 +141,7 @@ public class TicketService {
         String text = question.strip();
         return asAssignee(actor, id, TicketEventType.INFO_REQUESTED, ticket -> {
             ticket.requestInfo();
-            comments.save(new TicketComment(ticket, userOf(actor), text, false));
+            comments.save(new TicketComment(ticket, userOf(actor), text));
         }, ticket -> text);
     }
 
@@ -154,11 +154,6 @@ public class TicketService {
     public TicketResponse escalate(Actor actor, Long id, String reason) {
         return asAssignee(actor, id, TicketEventType.ESCALATED,
                 ticket -> ticket.escalate(reason), Ticket::getEscalationReason);
-    }
-
-    @Transactional
-    public TicketResponse provideInfo(Actor actor, Long id) {
-        return asRequester(actor, id, TicketEventType.INFO_PROVIDED, Ticket::provideInfo);
     }
 
     @Transactional
@@ -254,6 +249,7 @@ public class TicketService {
         if (ticket.isRequestedBy(user)) {
             switch (status) {
                 case NEW -> actions.add(TicketAction.CANCEL);
+                case WAITING_FOR_USER -> actions.add(TicketAction.ANSWER);
                 case RESOLVED -> actions.addAll(List.of(TicketAction.CONFIRM, TicketAction.REOPEN));
                 default -> {
                 }

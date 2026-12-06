@@ -32,9 +32,6 @@ public class TicketComment {
     @Column(nullable = false, updatable = false, columnDefinition = "text")
     private String body;
 
-    @Column(nullable = false, updatable = false)
-    private boolean internal;
-
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -42,11 +39,10 @@ public class TicketComment {
     protected TicketComment() {
     }
 
-    public TicketComment(Ticket ticket, AppUser author, String body, boolean internal) {
+    public TicketComment(Ticket ticket, AppUser author, String body) {
         this.ticket = ticket;
         this.author = author;
         this.body = body;
-        this.internal = internal;
     }
 
     public Long getId() {
@@ -65,11 +61,11 @@ public class TicketComment {
         return body;
     }
 
-    public boolean isInternal() {
-        return internal;
-    }
-
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    boolean isAnswer() {
+        return ticket.isRequestedBy(author);
     }
 }

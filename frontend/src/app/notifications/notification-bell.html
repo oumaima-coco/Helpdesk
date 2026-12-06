@@ -1,0 +1,45 @@
+<button
+  mat-icon-button
+  type="button"
+  [matMenuTriggerFor]="menu"
+  (menuOpened)="load()"
+  [attr.aria-label]="i18n.t('notifications.open')"
+>
+  <mat-icon
+    fontSet="material-symbols-outlined"
+    [matBadge]="unread()"
+    [matBadgeHidden]="unread() === 0"
+    matBadgeSize="small"
+    aria-hidden="false"
+  >notifications</mat-icon
+  >
+</button>
+
+<mat-menu #menu="matMenu" xPosition="before">
+  <div class="header" (click)="$event.stopPropagation()">
+    <span class="title">{{ i18n.t('notifications.title') }}</span>
+    @if (unread() > 0) {
+    <button mat-button type="button" class="read-all" (click)="markAllRead()">
+      {{ i18n.t('notifications.markAllRead') }}
+    </button>
+    }
+  </div>
+
+  @for (notification of items(); track notification.id) {
+  <button mat-menu-item type="button" class="item" [class.unread]="!notification.read" (click)="open(notification)">
+    <span class="line">
+      <span class="event">{{ i18n.event(notification.type) }}</span>
+      <span class="reference">{{ notification.ticketReference }}</span>
+    </span>
+    <span class="ticket-title">{{ notification.ticketTitle }}</span>
+    <span class="meta">
+      @if (notification.actorName) {
+      {{ notification.actorName }} ·
+      }
+      {{ i18n.formatDate(notification.createdAt) }}
+    </span>
+  </button>
+  } @empty {
+  <p class="empty">{{ i18n.t('notifications.empty') }}</p>
+  }
+</mat-menu>

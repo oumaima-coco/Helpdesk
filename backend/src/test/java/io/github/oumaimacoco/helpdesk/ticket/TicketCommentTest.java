@@ -25,6 +25,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
@@ -74,41 +75,61 @@ class TicketCommentTest {
     }
 
     @Test
-    void requesterCanCommentOnTheirTicket() throws Exception {
-        mockMvc.perform(comment(requester, "It still jams this morning", false, Role.REQUESTER))
+    void requesterCanAnswerAnOpenRequest() throws Exception {
+        ticket.requestInfo();
+
+        mockMvc.perform(answer(requester, "The printer model is HP 400", Role.REQUESTER))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.authorName").value(requester.getFullName()))
-                .andExpect(jsonPath("$.internal").value(false));
+                .andExpect(jsonPath("$.answer").value(true));
+
+        mockMvc.perform(get("/api/tickets/" + ticket.getId()).with(as(requester, Role.REQUESTER)))
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
     }
 
     @Test
-    void requesterCannotWriteInternalNotes() throws Exception {
-        mockMvc.perform(comment(requester, "Secret", true, Role.REQUESTER))
+    void requesterCannotAnswerWhenNothingWasAsked() throws Exception {
+        mockMvc.perform(answer(requester, "Hello?", Role.REQUESTER))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void requesterAnswersOnlyOncePerRequest() throws Exception {
+        ticket.requestInfo();
+
+        mockMvc.perform(answer(requester, "First answer", Role.REQUESTER))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(answer(requester, "Second answer", Role.REQUESTER))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void agentCannotPostAnAnswer() throws Exception {
+        ticket.requestInfo();
+
+        mockMvc.perform(answer(agent, "I answer myself", Role.AGENT))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    void agentCanWriteInternalNotes() throws Exception {
-        mockMvc.perform(comment(agent, "Check with the network team first", true, Role.AGENT))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.internal").value(true));
+    void adminCannotPostAnAnswer() throws Exception {
+        ticket.requestInfo();
+
+        mockMvc.perform(answer(admin, "Hello", Role.ADMIN))
+                .andExpect(status().isForbidden());
     }
 
     @Test
-    void requesterNeverSeesInternalNotes() throws Exception {
-        comments.save(new TicketComment(ticket, agent, "Public answer", false));
-        comments.save(new TicketComment(ticket, agent, "Internal note", true));
+    void bothSidesSeeTheWholeExchange() throws Exception {
+        comments.save(new TicketComment(ticket, agent, "Which printer is it?"));
+        comments.save(new TicketComment(ticket, requester, "The one on floor 2"));
 
         mockMvc.perform(get(commentsUrl()).with(as(requester, Role.REQUESTER)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].body").value("Public answer"));
-    }
-
-    @Test
-    void agentSeesAllComments() throws Exception {
-        comments.save(new TicketComment(ticket, agent, "Public answer", false));
-        comments.save(new TicketComment(ticket, agent, "Internal note", true));
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].answer").value(false))
+                .andExpect(jsonPath("$[1].answer").value(true));
 
         mockMvc.perform(get(commentsUrl()).with(as(agent, Role.AGENT)))
                 .andExpect(status().isOk())
@@ -116,49 +137,24 @@ class TicketCommentTest {
     }
 
     @Test
-    void adminCannotComment() throws Exception {
-        mockMvc.perform(comment(admin, "Hello", false, Role.ADMIN))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    void agentOfAnotherTeamCannotSeeTheComments() throws Exception {
+    void agentOfAnotherTeamCannotSeeTheExchange() throws Exception {
         mockMvc.perform(get(commentsUrl()).with(as(outsideAgent, Role.AGENT)))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void blankCommentIsRejected() throws Exception {
-        mockMvc.perform(comment(requester, "   ", false, Role.REQUESTER))
+    void blankAnswerIsRejected() throws Exception {
+        ticket.requestInfo();
+
+        mockMvc.perform(answer(requester, "   ", Role.REQUESTER))
                 .andExpect(status().isBadRequest());
     }
 
-    @Test
-    void requesterReplyMovesAWaitingTicketBackToInProgress() throws Exception {
-        ticket.requestInfo();
-
-        mockMvc.perform(comment(requester, "The printer model is HP 400", false, Role.REQUESTER))
-                .andExpect(status().isCreated());
-
-        mockMvc.perform(get("/api/tickets/" + ticket.getId()).with(as(requester, Role.REQUESTER)))
-                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
-    }
-
-    @Test
-    void cannotCommentOnAClosedTicket() throws Exception {
-        ticket.resolve("Replaced the roller");
-        ticket.confirm();
-
-        mockMvc.perform(comment(requester, "Thanks!", false, Role.REQUESTER))
-                .andExpect(status().isConflict());
-    }
-
-    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder comment(
-            AppUser author, String body, boolean internal, Role... roles) {
+    private MockHttpServletRequestBuilder answer(AppUser author, String body, Role... roles) {
         return post(commentsUrl())
                 .with(as(author, roles))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"body\": \"" + body + "\", \"internal\": " + internal + "}");
+                .content("{\"body\": \"" + body + "\"}");
     }
 
     private String commentsUrl() {

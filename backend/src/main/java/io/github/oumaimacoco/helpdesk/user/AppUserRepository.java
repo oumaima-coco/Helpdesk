@@ -10,5 +10,7 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     Optional<AppUser> findByKeycloakId(UUID keycloakId);
 
+    List<AppUser> findByTeam(Team team);
+
     List<AppUser> findByTeamAndTeamLeadTrue(Team team);
 }
